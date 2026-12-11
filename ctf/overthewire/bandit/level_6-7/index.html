@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bandit Level 6 - 7 | Bisc's Security Lab</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #080c10;
+            --card-bg: #0d121d;
+            --accent-green: #00ff88;
+            --accent-cyan: #00e5ff;
+            --text-main: #c9d1d9;
+            --text-muted: #8b949e;
+            --border-color: #1f293d;
+            --code-bg: #05080c;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-color);
+            border-left: 1px solid var(--border-color);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent-green);
+            border-radius: 3px;
+            box-shadow: 0 0 8px rgba(0, 255, 136, 0.4);
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-cyan);
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.6);
+        }
+        * {
+            scrollbar-width: auto;
+            scrollbar-color: var(--accent-green) var(--bg-color);
+        }
+
+        .sidebar {
+            width: 300px;
+            background-color: var(--card-bg);
+            border-right: 1px solid var(--border-color);
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: fixed;
+            height: 100vh;
+        }
+
+        .avatar-container {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin-bottom: 1rem;
+        }
+
+        .avatar {
+            width: 100%;
+            height: 100%;
+            border-radius: 15px;
+            object-fit: cover;
+            border: 2px solid var(--accent-green);
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.3);
+        }
+
+        .profile-name {
+            font-family: 'Fira Code', monospace;
+            font-size: 1.4rem;
+            color: #fff;
+            margin-bottom: 0.2rem;
+        }
+
+        .profile-rank {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+            color: var(--accent-cyan);
+            margin-bottom: 0.8rem;
+        }
+
+        .profile-bio {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-align: center;
+            margin-bottom: 1.5rem;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+
+        .nav-links {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-bottom: auto;
+        }
+
+        .nav-btn {
+            display: block;
+            text-align: left;
+            padding: 0.6rem 1rem;
+            border-radius: 6px;
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            text-decoration: none;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+            transition: 0.2s ease;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            border-color: var(--accent-green);
+            color: var(--accent-green);
+            background: rgba(0, 255, 136, 0.05);
+        }
+
+        .social-links {
+            width: 100%;
+            margin-top: 1rem;
+        }
+
+        .btn-external {
+            display: block;
+            text-align: center;
+            padding: 0.6rem;
+            border-radius: 6px;
+            background: transparent;
+            border: 1px solid var(--accent-cyan);
+            color: var(--accent-cyan);
+            text-decoration: none;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.8rem;
+            transition: 0.2s ease;
+        }
+
+        .btn-external:hover {
+            background: var(--accent-cyan);
+            color: #000;
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.4);
+        }
+
+        .main-content {
+            margin-left: 300px;
+            flex: 1;
+            min-width: 0;
+            padding: 3rem;
+            max-width: 900px;
+        }
+
+        .breadcrumbs {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+            overflow-wrap: anywhere;
+        }
+
+        .breadcrumbs a {
+            color: var(--accent-cyan);
+            text-decoration: none;
+        }
+
+        .breadcrumbs a:hover {
+            text-decoration: underline;
+        }
+
+        .article {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 2rem;
+            min-width: 0;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+
+        .article-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-bottom: 1rem;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.8rem;
+        }
+
+        .tag {
+            background: rgba(0, 229, 255, 0.1);
+            color: var(--accent-cyan);
+            padding: 2px 8px;
+            border-radius: 4px;
+            border: 1px solid rgba(0, 229, 255, 0.2);
+        }
+
+        .article h1 {
+            color: #fff;
+            font-size: 1.8rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .article h2 {
+            color: var(--accent-green);
+            font-family: 'Fira Code', monospace;
+            font-size: 1.1rem;
+            margin: 1.6rem 0 0.7rem 0;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.3rem;
+        }
+
+        .article p, .article ul {
+            margin-bottom: 1rem;
+            color: var(--text-main);
+            font-size: 0.95rem;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .article ul {
+            padding-left: 1.3rem;
+        }
+
+        .article li {
+            margin-bottom: 0.45rem;
+        }
+
+        pre {
+            background: var(--code-bg);
+            border: 1px solid var(--border-color);
+            border-left: 3px solid var(--accent-green);
+            border-radius: 6px;
+            padding: 1rem;
+            overflow-x: auto;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+            color: #e6edf3;
+            margin: 1rem 0;
+        }
+
+        code {
+            font-family: 'Fira Code', monospace;
+            color: var(--accent-cyan);
+            background: rgba(255, 255, 255, 0.05);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .next-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .nav-pill {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 0.8rem 1.2rem;
+            text-decoration: none;
+            color: var(--accent-cyan);
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+            transition: 0.2s ease;
+        }
+
+        .nav-pill:hover {
+            border-color: var(--accent-green);
+            color: var(--accent-green);
+        }
+
+        @media (max-width: 600px) {
+            body { flex-direction: column; }
+            .sidebar { width: 100%; height: auto; position: relative; border-right: none; border-bottom: 1px solid var(--border-color); }
+            .main-content { margin-left: 0; padding: 1.5rem; width: 100%; max-width: 100%; }
+            .article { padding: 2rem; }
+            pre { padding: 0.75rem; font-size: 0.78rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="avatar-container">
+            <img src="/avatar2.jpeg" alt="Bisc Profile Picture" class="avatar">
+        </div>
+        <h2 class="profile-name">Bisc</h2>
+        <p class="profile-rank">[0x8][HACKER]</p>
+        <p class="profile-bio">I love biscuits 🙃🍪</p>
+
+        <nav class="nav-links">
+            <a href="/index.html" class="nav-btn">~/home</a>
+            <a href="/ctf/index.html" class="nav-btn active">~/ctf</a>
+            <a href="/about/index.html" class="nav-btn">~/about</a>
+        </nav>
+
+        <div class="social-links">
+            <a href="https://tryhackme.com/p/Bisc" target="_blank" class="btn-external">TryHackMe Profile</a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="breadcrumbs">
+            <a href="/index.html">home</a> / <a href="/ctf/index.html">ctf</a> / <a href="/ctf/overthewire/index.html">overthewire</a> / <a href="/ctf/overthewire/bandit/index.html">bandit</a> / <span style="color: var(--text-main);">level_6-7</span>
+        </div>
+
+        <article class="article">
+            <div class="article-meta">
+                <span class="tag">OverTheWire</span>
+                <span class="tag">Bandit</span>
+                <span class="tag">Level 6 - 7</span>
+                <span class="tag">CLI</span>
+            </div>
+
+            <h1>Bandit — Level 6 - 7</h1>
+
+            <h2>Level Goal</h2>
+            <p>The password for the next level is stored somewhere on the server and has all of the following properties:</p>
+            <ul>
+                <li>owned by user <code>bandit7</code></li>
+                <li>owned by group <code>bandit6</code></li>
+                <li><code>33</code> bytes in size</li>
+            </ul>
+
+            <h2>Connection Details</h2>
+            <ul>
+                <li><strong>SSH Command:</strong><br><pre><code>ssh bandit6@bandit.labs.overthewire.org -p 2220</code></pre></li>
+                <li><strong>Level Password:</strong> <code>pXa26xhMWaC2SvDotA4r9EgZkulOeSBW</code></li>
+            </ul>
+
+            <h2>Commands You May Need &amp; What They Do</h2>
+            <ul>
+                <li><code>ls</code> — Your quick peek into a folder to see what's sitting inside.</li>
+                <li><code>cd</code> — Your directory teleporter! Hop from one folder to another so you can explore where you need to be.</li>
+                <li><code>cat</code> — The instant file reader. Prints file contents straight to the terminal.</li>
+                <li><code>file</code> — The file-type inspector. Tells you what kind of data is inside a file.</li>
+                <li><code>du</code> — The disk usage scale. Shows how much space files and directories take up.</li>
+                <li><code>find</code> — The bloodhound of Linux. Searches through directories using filters like owner, group, and size.</li>
+                <li><code>grep</code> — The text filter. Scans lines of text and keeps only the ones that match your pattern.</li>
+            </ul>
+
+            <h2>01. Checking the Home Directory</h2>
+            <p>After logging in via SSH, let's check our home directory with <code>ls</code> and <code>ls -al</code> to see if there are any visible or hidden files or folders waiting for us:</p>
+
+<pre><code>bandit6@bandit:~$ ls
+bandit6@bandit:~$ ls -al
+total 20
+drwxr-xr-x   2 root root 4096 Oct 25 13:36 .
+drwxr-xr-x 150 root root 4096 Oct 25 13:40 ..
+-rw-r--r--   1 root root  220 Feb 13  2026 .bash_logout
+-rw-r--r--   1 root root 3851 Oct 25 13:21 .bashrc
+-rw-r--r--   1 root root  807 Feb 13  2026 .profile</code></pre>
+
+            <p>Nothing in here except the standard shell dotfiles—no <code>inhere</code> folder this time! The goal says the password is stored <em><b>somewhere on the server</b></em> with these clues:</p>
+            <ul>
+                <li>owned by user <code>bandit7</code></li>
+                <li>owned by group <code>bandit6</code></li>
+                <li><code>33</code> bytes in size</li>
+            </ul>
+
+            <p>Soooo if it's not sitting right in our home directory, how do we search across the <b>whole server</b> for it?</p>
+
+            <div style="display: flex; justify-content: center; margin: 1.25rem 0;">
+                <img src="/my-stickers/sticker76.png" alt="sticker" style="width: 250px; height: auto;">
+            </div>
+
+            <h2>02. Moving to the Root Directory (<code>/</code>)</h2>
+            <p>Since the file could be anywhere on the filesystem, let's check where we currently are with <code>pwd</code> (print working directory) and move to the root directory (<code>/</code>)—the very top of the Linux directory tree:</p>
+
+<pre><code>bandit6@bandit:~$ pwd
+/home/bandit6
+bandit6@bandit:~$ cd ../../
+bandit6@bandit:/$ pwd
+/</code></pre>
+
+            <p>(You can also jump straight to the root directory in one step with <code>cd /</code>.)</p>
+
+            <h2>03. Searching with <code>find</code> and Breaking Down the Flags</h2>
+            <p>Now let's run <code>find</code> from the root directory to hunt for a file matching all three clues:</p>
+
+<pre><code>bandit6@bandit:/$ find ./* -user bandit7 -group bandit6 -size 33c
+find: ‘/snap’: Permission denied
+find: ‘/sys/kernel/tracing’: Permission denied
+find: ‘/sys/kernel/debug’: Permission denied
+find: ‘/sys/fs/pstore’: Permission denied
+find: ‘/sys/fs/bpf’: Permission denied
+find: ‘/manpage/manpage3-pw’: Permission denied
+find: ‘/lost+found’: Permission denied
+...
+/var/lib/dpkg/info/bandit7.password
+...
+find: ‘/proc/90/task/90/fd/6’: No such file or directory
+find: ‘/dev/mqueue’: Permission denied
+find: ‘/dev/shm’: Permission denied</code></pre>
+
+            <p>Here is what every piece of <code>find ./* -user bandit7 -group bandit6 -size 33c</code> does:</p>
+            <ul>
+                <li><code>./*</code> — Starts searching everything inside the current directory (which is <code>/</code> right now). You can also use <code>.</code> (current directory) or <code>/</code> (root path directly)—just remember that every option has its own behavior and everyone has their own way of writing commands.</li>
+                <li><code>-user bandit7</code> — Filters for items owned by the user <code>bandit7</code>.</li>
+                <li><code>-group bandit6</code> — Filters for items belonging to the group <code>bandit6</code>.</li>
+                <li><code>-size 33c</code> — Filters for items whose exact size is <code>33</code> bytes (<code>c</code> stands for bytes in <code>find</code>).</li>
+            </ul>
+
+            <p>Notice how the terminal floods with tons of <code>Permission denied</code> and <code>No such file or directory</code> errors because we're searching the whole server as <code>bandit6</code> and don't have permission to enter every restricted system folder! If you scan every line carefully, you'll spot <code>/var/lib/dpkg/info/bandit7.password</code> right in the middle of the noise.</p>
+
+            <p>Soooooo how do we clean up all those noisy error messages so we only see what matters?</p>
+
+            <div style="display: flex; justify-content: center; margin: 1.25rem 0;">
+                <img src="/my-stickers/sticker77.png" alt="sticker" style="width: 250px; height: auto;">
+            </div>
+
+            <h2>04. Silencing Errors with <code>2&gt; /dev/null</code></h2>
+            <p>In Linux, every command has standard output streams, including <strong>STDERR</strong> (Standard Error), which is represented by file descriptor number <code>2</code>. The <code>2&gt;</code> operator redirects error messages away from your screen to whatever target you specify, and <code>/dev/null</code> is the null device—a special virtual trash bin that discards everything written to it.</p>
+
+            <p>Putting <code>2&gt; /dev/null</code> at the end throws away all those <code>Permission denied</code> and <code>No such file or directory</code> errors so you get a clean result:</p>
+
+<pre><code>bandit6@bandit:/$ find ./* -user bandit7 -group bandit6 -size 33c 2&gt; /dev/null
+./var/lib/dpkg/info/bandit7.password</code></pre>
+
+            <h2>05. Reading the Password</h2>
+            <p>We found the file — <code>./var/lib/dpkg/info/bandit7.password</code>. Let's read it with <code>cat</code>:</p>
+
+<pre><code>bandit6@bandit:/$ cat ./var/lib/dpkg/info/bandit7.password
+Bmnnvf82KzQlfxgAI2d1zYbr1u9pr3E3</code></pre>
+
+            <div style="display: flex; justify-content: center; margin: 1.25rem 0;">
+                <img src="/my-stickers/sticker70.png" alt="sticker" style="width: 250px; height: auto;">
+            </div>
+
+            <p>We've got the password <code>Bmnnvf82KzQlfxgAI2d1zYbr1u9pr3E3</code> for the next level (<code>7-8</code>). As always, make sure you understand what each command does before running it!</p>
+
+            <p style="color: var(--accent-green); font-family: 'Fira Code', monospace; margin-top: 1.5rem; font-weight: 600;">
+                [+] Level completed! Time for a biscuit 😋🍪
+            </p>
+        </article>
+
+        <div class="next-nav">
+            <a href="/ctf/overthewire/bandit/level_5-6/index.html" class="nav-pill">← Back: Level 5 - 6</a>
+            <!--<a href="/ctf/overthewire/bandit/level_7-8/index.html" class="nav-pill">Next: Level 7 - 8 →</a>-->
+        </div>
+    </main>
+
+</body>
+</html>
