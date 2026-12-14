@@ -402,9 +402,9 @@ Gur cnffjbeq vf TEBbmJCB8DlA0zTewHxVQ0JPLxMvDkeA</code></pre>
             </div>
 
             <h2>02. Understanding <code>tr</code> &amp; Why We Use It</h2>
-            <p><strong>What does <code>tr</code> do?</strong> <code>tr</code> stands for <em>translate</em>. It reads text from standard input (not directly from a filename) and swaps characters in set 1 with the matching characters in set 2, character by character.</p>
+            <p><strong>What does <code>tr</code> do?</strong><br><code>tr</code> stands for <em><b>translate</b></em>. It reads text from standard input (not directly from a filename) and swaps characters in set 1 with the matching characters in set 2, character by character.</p>
 
-            <p><strong>Why should we use it here?</strong> Rotating every letter by 13 positions manually would take very long and is easy to mess up. With <code>tr</code>, we give it the alphabet and its 13-letter-shifted version, and it swaps every uppercase and lowercase letter in one instant pass—while leaving numbers and symbols untouched.</p>
+            <p><strong>Why should we use it here?</strong><br>Rotating every letter by 13 positions manually would take very long and is easy to mess up. With <code>tr</code>, we give it the alphabet and its 13-letter-shifted version, and it swaps every uppercase and lowercase letter in one instant pass—while leaving numbers and symbols untouched.</p>
 
             <p>From the ROT13 implementation guide (<a href="https://en.wikipedia.org/wiki/ROT13" target="_blank" class="cyber-link">ROT13 on Wikipedia ↗</a>), we use this exact translation command:</p>
 
