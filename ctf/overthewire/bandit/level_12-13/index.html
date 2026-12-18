@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bandit Level 12 - 13 | Bisc's Security Lab</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #080c10;
+            --card-bg: #0d121d;
+            --accent-green: #00ff88;
+            --accent-cyan: #00e5ff;
+            --text-main: #c9d1d9;
+            --text-muted: #8b949e;
+            --border-color: #1f293d;
+            --code-bg: #05080c;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-color);
+            border-left: 1px solid var(--border-color);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent-green);
+            border-radius: 3px;
+            box-shadow: 0 0 8px rgba(0, 255, 136, 0.4);
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-cyan);
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.6);
+        }
+        * {
+            scrollbar-width: auto;
+            scrollbar-color: var(--accent-green) var(--bg-color);
+        }
+
+        .sidebar {
+            width: 300px;
+            background-color: var(--card-bg);
+            border-right: 1px solid var(--border-color);
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: fixed;
+            height: 100vh;
+        }
+
+        .avatar-container {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin-bottom: 1rem;
+        }
+
+        .avatar {
+            width: 100%;
+            height: 100%;
+            border-radius: 15px;
+            object-fit: cover;
+            border: 2px solid var(--accent-green);
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.3);
+        }
+
+        .profile-name {
+            font-family: 'Fira Code', monospace;
+            font-size: 1.4rem;
+            color: #fff;
+            margin-bottom: 0.2rem;
+        }
+
+        .profile-rank {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+            color: var(--accent-cyan);
+            margin-bottom: 0.8rem;
+        }
+
+        .profile-bio {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-align: center;
+            margin-bottom: 1.5rem;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+
+        .nav-links {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-bottom: auto;
+        }
+
+        .nav-btn {
+            display: block;
+            text-align: left;
+            padding: 0.6rem 1rem;
+            border-radius: 6px;
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            text-decoration: none;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+            transition: 0.2s ease;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            border-color: var(--accent-green);
+            color: var(--accent-green);
+            background: rgba(0, 255, 136, 0.05);
+        }
+
+        .social-links {
+            width: 100%;
+            margin-top: 1rem;
+        }
+
+        .btn-external {
+            display: block;
+            text-align: center;
+            padding: 0.6rem;
+            border-radius: 6px;
+            background: transparent;
+            border: 1px solid var(--accent-cyan);
+            color: var(--accent-cyan);
+            text-decoration: none;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.8rem;
+            transition: 0.2s ease;
+        }
+
+        .btn-external:hover {
+            background: var(--accent-cyan);
+            color: #000;
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.4);
+        }
+
+        .main-content {
+            margin-left: 300px;
+            flex: 1;
+            min-width: 0;
+            padding: 3rem;
+            max-width: 900px;
+        }
+
+        .breadcrumbs {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+            overflow-wrap: anywhere;
+        }
+
+        .breadcrumbs a {
+            color: var(--accent-cyan);
+            text-decoration: none;
+        }
+
+        .breadcrumbs a:hover {
+            text-decoration: underline;
+        }
+
+        .article {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 2rem;
+            min-width: 0;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+
+        .article-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-bottom: 1rem;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.8rem;
+        }
+
+        .tag {
+            background: rgba(0, 229, 255, 0.1);
+            color: var(--accent-cyan);
+            padding: 2px 8px;
+            border-radius: 4px;
+            border: 1px solid rgba(0, 229, 255, 0.2);
+        }
+
+        .article h1 {
+            color: #fff;
+            font-size: 1.8rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .article h2 {
+            color: var(--accent-green);
+            font-family: 'Fira Code', monospace;
+            font-size: 1.1rem;
+            margin: 1.6rem 0 0.7rem 0;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.3rem;
+        }
+
+        .article p, .article ul {
+            margin-bottom: 1rem;
+            color: var(--text-main);
+            font-size: 0.95rem;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .article ul {
+            padding-left: 1.3rem;
+        }
+
+        .article li {
+            margin-bottom: 0.45rem;
+        }
+
+        pre {
+            background: var(--code-bg);
+            border: 1px solid var(--border-color);
+            border-left: 3px solid var(--accent-green);
+            border-radius: 6px;
+            padding: 1rem;
+            overflow-x: auto;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+            color: #e6edf3;
+            margin: 1rem 0;
+        }
+
+        code {
+            font-family: 'Fira Code', monospace;
+            color: var(--accent-cyan);
+            background: rgba(255, 255, 255, 0.05);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .next-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .nav-pill {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 0.8rem 1.2rem;
+            text-decoration: none;
+            color: var(--accent-cyan);
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+            transition: 0.2s ease;
+        }
+
+        .nav-pill:hover {
+            border-color: var(--accent-green);
+            color: var(--accent-green);
+        }
+
+        @media (max-width: 600px) {
+            body { flex-direction: column; }
+            .sidebar { width: 100%; height: auto; position: relative; border-right: none; border-bottom: 1px solid var(--border-color); }
+            .main-content { margin-left: 0; padding: 1.5rem; width: 100%; max-width: 100%; }
+            .article { padding: 2rem; }
+            pre { padding: 0.75rem; font-size: 0.78rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="avatar-container">
+            <img src="/avatar2.jpeg" alt="Bisc Profile Picture" class="avatar">
+        </div>
+        <h2 class="profile-name">Bisc</h2>
+        <p class="profile-rank">[0x8][HACKER]</p>
+        <p class="profile-bio">I love biscuits 🙃🍪</p>
+
+        <nav class="nav-links">
+            <a href="/index.html" class="nav-btn">~/home</a>
+            <a href="/ctf/index.html" class="nav-btn active">~/ctf</a>
+            <a href="/about/index.html" class="nav-btn">~/about</a>
+        </nav>
+
+        <div class="social-links">
+            <a href="https://tryhackme.com/p/Bisc" target="_blank" class="btn-external">TryHackMe Profile</a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="breadcrumbs">
+            <a href="/index.html">home</a> / <a href="/ctf/index.html">ctf</a> / <a href="/ctf/overthewire/index.html">overthewire</a> / <a href="/ctf/overthewire/bandit/index.html">bandit</a> / <span style="color: var(--text-main);">level_12-13</span>
+        </div>
+
+        <article class="article">
+            <div class="article-meta">
+                <span class="tag">OverTheWire</span>
+                <span class="tag">Bandit</span>
+                <span class="tag">Level 12 - 13</span>
+                <span class="tag">CLI</span>
+            </div>
+
+            <h1>Bandit — Level 12 - 13</h1>
+
+            <h2>Level Goal</h2>
+            <p>The password for the next level is stored in the file <code>data.txt</code>, which is a hexdump of a file that has been repeatedly compressed. For this level it may be useful to create a directory under <code>/tmp</code> in which you can work. Use <code>mkdir</code> with a hard to guess directory name. Or better, use the command <code>mktemp -d</code>. Then copy the datafile using <code>cp</code>, and rename it using <code>mv</code> (read the manpages!).</p>
+
+            <h2>Connection Details</h2>
+            <ul>
+                <li><strong>SSH Command:</strong><br><pre><code>ssh bandit12@bandit.labs.overthewire.org -p 2220</code></pre></li>
+                <li><strong>Level Password:</strong> <code>GROozWPO8QyN0mGrjUkID0WCYkZiQxrN</code></li>
+            </ul>
+
+            <h2>Commands You May Need &amp; What They Do</h2>
+            <p><code>grep</code>, <code>sort</code>, <code>uniq</code>, <code>strings</code>, <code>base64</code>, <code>tr</code>, <code>tar</code>, <code>gzip</code>, <code>bzip2</code>, <code>xxd</code>, <code>mkdir</code>, <code>cp</code>, <code>mv</code>, <code>file</code></p>
+
+            <br>
+
+            <ul>
+                <li><code>grep</code> — The laser-guided text filter. Scans lines one by one and pulls out only the ones matching your word or pattern—no squinting required.</li>
+                <li><code>sort</code> — The neat-freak organizer. Puts lines of text in alphabetical or numerical order so patterns stand out.</li>
+                <li><code>uniq</code> — The duplicate-spotter. Spots, collapses, removes, or counts repeated lines sitting next to each other, making it easy to see what's unique (and what's repeating).</li>
+                <li><code>strings</code> — The text-extractor for binary files. Pulls readable text chunks out of raw/binary files without scrambling your terminal.</li>
+                <li><code>base64</code> — The Base64 encoder/decoder. Translates Base64 text back and forth when a file or flag is encoded that way.</li>
+                <li><code>tr</code> — The character swapper/deleter. Replaces, squeezes, or deletes specific characters on the fly.</li>
+                <li><code>tar</code> — The archive packer/unpacker. Bundles or extracts <code>.tar</code> archive files.</li>
+                <li><code>gzip</code> — The file squeezer. Compresses or decompresses <code>.gz</code> files.</li>
+                <li><code>bzip2</code> — Another compression/decompression tool (for <code>.bz2</code> files)</li>
+                <li><code>xxd</code> — The hex-view buddy. Shows files in hexadecimal bytes (or turns hex dumps back into raw data).</li>
+                <li><code>mkdir</code> — The folder builder. Creates a new directory.</li>
+                <li><code>cp</code> — The file copier. Makes a copy of a file.</li>
+                <li><code>mv</code> — The file mover/renamer. Moves files between folders or renames them.</li>
+                <li><code>file</code> — The X-ray file checker! Looks inside a file's data/header to tell you what format it actually is, even without a file extension.</li>
+            </ul>
+
+            <h2>01. Checking <code>data.txt</code></h2>
+            <p>Okay, from this level onward it's getting serious!<br>Let's log in, check our home directory with <code>ls</code>, and read <code>data.txt</code>:</p>
+
+<pre><code>bandit12@bandit:~$ ls
+data.txt
+bandit12@bandit:~$ cat data.txt
+00000000: 1f8b 0808 ff05 de6a 0203 6461 7461 322e  .......j..data2.
+00000010: 6269 6e00 0149 02b6 fd42 5a68 3931 4159  bin..I...BZh91AY
+00000020: 2653 59b8 b8d3 6700 001d 7fff ffde cfce  &amp;SY...g.........
+...</code></pre>
+
+            <p>Look at that: offsets on the left (<code>00000000:</code>), hexadecimal pairs in the middle (<code>1f8b 0808...</code>), and ASCII characters on the right. That's a <strong>hexdump</strong>—a text representation of raw bytes—and the level goal tells us it's been <strong>repeatedly compressed</strong>!</p>
+
+            <p>We should set up our workspace so we don't clutter <code>/home/bandit12</code> (and don't run into write permission issues).</p>
+
+            <div style="display: flex; justify-content: center; margin: 1.25rem 0;">
+                <img src="/my-stickers/sticker86.png" alt="sticker" style="width: 250px; height: auto;">
+            </div>
+
+            <h2>02. Creating a Workspace in <code>/tmp</code> and Copying <code>data.txt</code></h2>
+            <p>Let's make a working folder inside <code>/tmp</code>, copy <code>data.txt</code> into it, and move inside that folder:</p>
+
+<pre><code>bandit12@bandit:~$ mkdir /tmp/bisc
+bandit12@bandit:~$ cp data.txt /tmp/bisc
+bandit12@bandit:~$ cd /tmp/bisc
+bandit12@bandit:/tmp/bisc$ ls
+data.txt</code></pre>
+
+            <p>Here is what each command does:</p>
+            <ul>
+                <li><code>mkdir /tmp/bisc</code> — Creates a new directory named <code>bisc</code> inside <code>/tmp</code> (the temporary directory where users can create working files). You can also use <code>mktemp -d</code> to generate a random temporary folder automatically.</li>
+                <li><code>cp data.txt /tmp/bisc</code> — Copies <code>data.txt</code> into <code>/tmp/bisc</code> so we can experiment freely without touching the original file.</li>
+                <li><code>cd /tmp/bisc</code> — Changes the current working directory to <code>/tmp/bisc</code>.</li>
+            </ul>
+
+            <h2>03. Checking the File Type &amp; Reversing the Hexdump with <code>xxd -r</code></h2>
+            <p>First, let's use <code>file</code> to inspect what type of data is inside <code>data.txt</code>. The <code>file</code> command checks what kind of data is inside a file by inspecting its contents and structure rather than trusting its filename or extension.</p>
+            <p>Let's check what <code>file data.txt</code> reports:</p>
+
+<pre><code>bandit12@bandit:/tmp/bisc$ file data.txt
+data.txt: ASCII text</code></pre>
+
+            <p>So <code>file</code> sees it as <code>ASCII text</code> because right now it's just text characters representing a hex dump—not actual compressed bytes yet! Let's convert the hexdump back into real binary bytes using <code>xxd</code>:</p>
+
+<pre><code>bandit12@bandit:/tmp/bisc$ xxd -r data.txt output.txt
+bandit12@bandit:/tmp/bisc$ ls
+data.txt  output.txt</code></pre>
+
+            <p>Let's break down every part of <code>xxd -r data.txt output.txt</code>:</p>
+            <ul>
+                <li><code>xxd</code> — The hex dump utility.</li>
+                <li><code>-r</code> — Stands for <strong>reverse</strong>! Converts a hex dump back into raw binary bytes.</li>
+                <li><code>data.txt</code> — The input file containing the hex dump that <code>xxd</code> reads directly.</li>
+                <li><code>output.txt</code> — The output file where <code>xxd</code> writes the converted binary bytes (creating the file if it doesn't exist, or overwriting it if it already does).</li>
+            </ul>
+
+            <p>Soooo let's see what kind of real file did <code>xxd -r</code> just unpack into <code>output.txt</code>.</p>
+
+            <div style="display: flex; justify-content: center; margin: 1.25rem 0;">
+                <img src="/my-stickers/sticker93.png" alt="sticker" style="width: 250px; height: auto;">
+            </div>
+
+            <h2>04. Peeling the Compression Layers One by One!</h2>
+
+            <p><strong>[ ! ] Heads-up for beginners — <code>mv</code> vs <code>&lt;</code> and <code>&gt;</code>:</strong><br>
+            Compression tools like <code>gzip</code> and <code>bzip2</code> often expect a matching file extension (like <code>.gz</code> or <code>.bz2</code>) when given a file directly. So we can rename files with <code>mv</code> first to give them the right extension and avoid <code>&lt;</code> and <code>&gt;</code>—for example:</p>
+
+<pre><code>mv output.txt output.gz
+gzip -d output.gz          # instead of: gzip -d &lt; output.txt &gt; decompressed.txt
+
+mv decompressed.txt decompressed.bz2
+bzip2 -d decompressed.bz2  # instead of: bzip2 -d &lt; decompressed.txt &gt; bzip2-output.txt
+</code></pre>
+
+            <p>That works cleanly too! However, renaming files with <code>mv</code> on every single layer adds extra steps and extra typing—which takes more time when there are lots of layers. Instead, we are going to use <code>&lt;</code> (input redirection: feed a file into the command) and <code>&gt;</code> (output redirection: save the command's output into a file). It looks slightly longer on one line, but it does the job in one command so we finish in less time!</p>
+
+            <p><strong>Alright! Enough talking — time to crack this compression stack layer by layer until we hit the prize! 🎯🍪</strong></p>
+
+            <p>Now comes the fun detective loop: whenever we unpack a layer, we run <code>file</code> on the new file to see what format it is next, then use the matching tool to unpack it!</p>
+
+            <p><strong>Layer 1 — <code>gzip</code>:</strong></p>
+<pre><code>bandit12@bandit:/tmp/bisc$ file output.txt
+output.txt: gzip compressed data, was "data2.bin", last modified: Sun Oct 25 13:37:03 2026, max compression, from Unix, original size modulo 2^32 585
+bandit12@bandit:/tmp/bisc$ gzip -d &lt; output.txt &gt; decompressed.txt</code></pre>
+            <p>Here <code>gzip -d</code> decompresses (<code>-d</code>) the <code>gzip</code> data read from <code>&lt; output.txt</code> and saves the result to <code>&gt; decompressed.txt</code>.</p>
+
+            <p><strong>Layer 2 — <code>bzip2</code>:</strong></p>
+<pre><code>bandit12@bandit:/tmp/bisc$ file decompressed.txt
+decompressed.txt: bzip2 compressed data, block size = 900k
+bandit12@bandit:/tmp/bisc$ bzip2 -d &lt; decompressed.txt &gt; bzip2-output.txt</code></pre>
+            <p>Now <code>file</code> says it's <code>bzip2</code> compressed data, so we use <code>bzip2 -d</code> (decompress) to read <code>&lt; decompressed.txt</code> and write the next layer to <code>&gt; bzip2-output.txt</code>.</p>
+
+            <p><strong>Layer 3 — Another <code>gzip</code> layer:</strong></p>
+<pre><code>bandit12@bandit:/tmp/bisc$ file bzip2-output.txt
+bzip2-output.txt: gzip compressed data, was "data4.bin", last modified: Sun Oct 25 13:37:03 2026, max compression, from Unix, original size modulo 2^32 20480
+bandit12@bandit:/tmp/bisc$ gzip -d &lt; bzip2-output.txt &gt; gzip-output2.txt</code></pre>
+            <p>Another <code>gzip</code> layer! We decompress it with <code>gzip -d</code> into <code>gzip-output2.txt</code>.</p>
+
+            <p><strong>Layer 4 — First <code>tar</code> archive:</strong></p>
+<pre><code>bandit12@bandit:/tmp/bisc$ file gzip-output2.txt
+gzip-output2.txt: POSIX tar archive (GNU)
+bandit12@bandit:/tmp/bisc$ tar -x &lt; gzip-output2.txt
+bandit12@bandit:/tmp/bisc$ ls
+bzip2-output.txt  data5.bin         gzip-output2.txt
+data.txt          decompressed.txt  output.txt</code></pre>
+            <p>A <code>tar</code> archive bundles files together! Here <code>tar -x</code> means <strong>extract</strong>, reading the archive from <code>&lt; gzip-output2.txt</code> and extracting <code>data5.bin</code> into our current folder.</p>
+
+            <p>We can also do it like this: <code>tar -x -f gzip-output2.txt</code> (where <code>-f</code> tells <code>tar</code> which archive file to read directly, and you can combine <code>-x</code> and <code>-f</code> together as <code>-xf</code>: <code>tar -xf gzip-output2.txt</code>).</p>
+
+            <p><strong>Layer 5 — Second <code>tar</code> archive:</strong></p>
+<pre><code>bandit12@bandit:/tmp/bisc$ file data5.bin
+data5.bin: POSIX tar archive (GNU)
+bandit12@bandit:/tmp/bisc$ tar -x &lt; data5.bin
+bandit12@bandit:/tmp/bisc$ ls
+bzip2-output.txt  data5.bin  decompressed.txt  output.txt
+data.txt          data6.bin  gzip-output2.txt</code></pre>
+            <p><code>data5.bin</code> is another <code>tar</code> archive! Extracting it with <code>tar -x &lt; data5.bin</code> gives us <code>data6.bin</code>.</p>
+
+            <h4>Uhhhhhhhhhh when will this finish?!</h4>
+            
+            <div style="display: flex; justify-content: center;">
+                <img src="/my-stickers/sticker92.png" alt="sticker" style="width: 250px; height: auto;">
+            </div>
+            
+            <h4>How much time is it gonna take, uhhh... let's just keep going!</h4>
+
+            <br>
+
+            <p><strong>Layer 6 — <code>bzip2</code> layer:</strong></p>
+<pre><code>bandit12@bandit:/tmp/bisc$ file data6.bin
+data6.bin: bzip2 compressed data, block size = 900k
+bandit12@bandit:/tmp/bisc$ bzip2 -d &lt; data6.bin &gt; data6-decompress.txt</code></pre>
+            <p><code>data6.bin</code> is <code>bzip2</code> compressed data, so we decompress it with <code>bzip2 -d</code> into <code>data6-decompress.txt</code>.</p>
+
+            <p><strong>Layer 7 — Third <code>tar</code> archive:</strong></p>
+<pre><code>bandit12@bandit:/tmp/bisc$ file data6-decompress.txt
+data6-decompress.txt: POSIX tar archive (GNU)
+bandit12@bandit:/tmp/bisc$ tar -x &lt; data6-decompress.txt
+bandit12@bandit:/tmp/bisc$ ls
+bzip2-output.txt  data6-decompress.txt  decompressed.txt
+data.txt          data6.bin             gzip-output2.txt
+data5.bin         data8.bin             output.txt</code></pre>
+            <p>Extracting <code>data6-decompress.txt</code> with <code>tar -x</code> drops out <code>data8.bin</code>.</p>
+
+            <p><strong>Layer 8 — Final <code>gzip</code> layer into plain text:</strong></p>
+<pre><code>bandit12@bandit:/tmp/bisc$ file data8.bin
+data8.bin: gzip compressed data, was "data9.bin", last modified: Sun Oct 25 13:37:05 2026, max compression, from Unix, original size modulo 2^32 49
+bandit12@bandit:/tmp/bisc$ gzip -d &lt; data8.bin &gt; gzip-data8.txt
+bandit12@bandit:/tmp/bisc$ file gzip-data8.txt
+gzip-data8.txt: ASCII text</code></pre>
+
+            <h2>05. Reading the Final Password</h2>
+            <p>Finally, <code>gzip-data8.txt</code> is plain <code>ASCII text</code>! Let's read it with <code>cat</code>:</p>
+
+<pre><code>bandit12@bandit:/tmp/bisc$ cat gzip-data8.txt
+The password is qQYQiHOBPR8zR61qxYqX45quvihF2uzk</code></pre>
+
+            <p>We got the password — let's goooo! 🎉</p>
+
+            <div style="display: flex; justify-content: center; margin: 1.25rem 0;">
+                <img src="/my-stickers/sticker90.png" alt="sticker" style="width: 250px; height: auto;">
+            </div>
+
+            <p>That was a whole Russian-doll stack of compression layers—and checking every layer with <code>file</code> before unpacking made it super clean! Everyone has their own style and workflow, so just make sure you understand what each command does before running it.</p>
+
+            <p>We've got the password <code>qQYQiHOBPR8zR61qxYqX45quvihF2uzk</code> for the next level (<code>13-14</code>).</p>
+
+            <p style="color: var(--accent-green); font-family: 'Fira Code', monospace; margin-top: 1.5rem; font-weight: 600;">
+                [+] Level completed! Time for a biscuit 😋🍪
+            </p>
+        </article>
+
+        <div class="next-nav">
+            <a href="/ctf/overthewire/bandit/level_11-12/index.html" class="nav-pill">← Back: Level 11 - 12</a>
+            <!--<a href="/ctf/overthewire/bandit/level_13-14/index.html" class="nav-pill">Next: Level 13 - 14 →</a>-->
+        </div>
+    </main>
+
+</body>
+</html>
