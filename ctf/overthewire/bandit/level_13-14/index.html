@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bandit Level 13 - 14 | Bisc's Security Lab</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #080c10;
+            --card-bg: #0d121d;
+            --accent-green: #00ff88;
+            --accent-cyan: #00e5ff;
+            --text-main: #c9d1d9;
+            --text-muted: #8b949e;
+            --border-color: #1f293d;
+            --code-bg: #05080c;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-color);
+            border-left: 1px solid var(--border-color);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent-green);
+            border-radius: 3px;
+            box-shadow: 0 0 8px rgba(0, 255, 136, 0.4);
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-cyan);
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.6);
+        }
+        * {
+            scrollbar-width: auto;
+            scrollbar-color: var(--accent-green) var(--bg-color);
+        }
+
+        .sidebar {
+            width: 300px;
+            background-color: var(--card-bg);
+            border-right: 1px solid var(--border-color);
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: fixed;
+            height: 100vh;
+        }
+
+        .avatar-container {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin-bottom: 1rem;
+        }
+
+        .avatar {
+            width: 100%;
+            height: 100%;
+            border-radius: 15px;
+            object-fit: cover;
+            border: 2px solid var(--accent-green);
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.3);
+        }
+
+        .profile-name {
+            font-family: 'Fira Code', monospace;
+            font-size: 1.4rem;
+            color: #fff;
+            margin-bottom: 0.2rem;
+        }
+
+        .profile-rank {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+            color: var(--accent-cyan);
+            margin-bottom: 0.8rem;
+        }
+
+        .profile-bio {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-align: center;
+            margin-bottom: 1.5rem;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+
+        .nav-links {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-bottom: auto;
+        }
+
+        .nav-btn {
+            display: block;
+            text-align: left;
+            padding: 0.6rem 1rem;
+            border-radius: 6px;
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            text-decoration: none;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+            transition: 0.2s ease;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            border-color: var(--accent-green);
+            color: var(--accent-green);
+            background: rgba(0, 255, 136, 0.05);
+        }
+
+        .social-links {
+            width: 100%;
+            margin-top: 1rem;
+        }
+
+        .btn-external {
+            display: block;
+            text-align: center;
+            padding: 0.6rem;
+            border-radius: 6px;
+            background: transparent;
+            border: 1px solid var(--accent-cyan);
+            color: var(--accent-cyan);
+            text-decoration: none;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.8rem;
+            transition: 0.2s ease;
+        }
+
+        .btn-external:hover {
+            background: var(--accent-cyan);
+            color: #000;
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.4);
+        }
+
+        .main-content {
+            margin-left: 300px;
+            flex: 1;
+            min-width: 0;
+            padding: 3rem;
+            max-width: 900px;
+        }
+
+        .breadcrumbs {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+            overflow-wrap: anywhere;
+        }
+
+        .breadcrumbs a {
+            color: var(--accent-cyan);
+            text-decoration: none;
+        }
+
+        .breadcrumbs a:hover {
+            text-decoration: underline;
+        }
+
+        .article {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 2rem;
+            min-width: 0;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+
+        .article-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-bottom: 1rem;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.8rem;
+        }
+
+        .tag {
+            background: rgba(0, 229, 255, 0.1);
+            color: var(--accent-cyan);
+            padding: 2px 8px;
+            border-radius: 4px;
+            border: 1px solid rgba(0, 229, 255, 0.2);
+        }
+
+        .article h1 {
+            color: #fff;
+            font-size: 1.8rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .article h2 {
+            color: var(--accent-green);
+            font-family: 'Fira Code', monospace;
+            font-size: 1.1rem;
+            margin: 1.6rem 0 0.7rem 0;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.3rem;
+        }
+
+        .article p, .article ul {
+            margin-bottom: 1rem;
+            color: var(--text-main);
+            font-size: 0.95rem;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .article ul {
+            padding-left: 1.3rem;
+        }
+
+        .article li {
+            margin-bottom: 0.45rem;
+        }
+
+        pre {
+            background: var(--code-bg);
+            border: 1px solid var(--border-color);
+            border-left: 3px solid var(--accent-green);
+            border-radius: 6px;
+            padding: 1rem;
+            overflow-x: auto;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+            color: #e6edf3;
+            margin: 1rem 0;
+        }
+
+        code {
+            font-family: 'Fira Code', monospace;
+            color: var(--accent-cyan);
+            background: rgba(255, 255, 255, 0.05);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .cyber-link {
+            color: var(--accent-cyan);
+            font-family: 'Fira Code', monospace;
+            font-weight: 600;
+            text-decoration: none;
+            border-bottom: 1px dashed rgba(0, 229, 255, 0.5);
+            padding: 1px 4px;
+            border-radius: 3px;
+            transition: all 0.2s ease;
+        }
+
+        .cyber-link:hover {
+            color: var(--accent-green);
+            background: rgba(0, 255, 136, 0.08);
+            border-bottom-color: var(--accent-green);
+            box-shadow: 0 0 10px rgba(0, 255, 136, 0.2);
+        }
+
+        .next-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .nav-pill {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 0.8rem 1.2rem;
+            text-decoration: none;
+            color: var(--accent-cyan);
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+            transition: 0.2s ease;
+        }
+
+        .nav-pill:hover {
+            border-color: var(--accent-green);
+            color: var(--accent-green);
+        }
+
+        @media (max-width: 600px) {
+            body { flex-direction: column; }
+            .sidebar { width: 100%; height: auto; position: relative; border-right: none; border-bottom: 1px solid var(--border-color); }
+            .main-content { margin-left: 0; padding: 1.5rem; width: 100%; max-width: 100%; }
+            .article { padding: 2rem; }
+            pre { padding: 0.75rem; font-size: 0.78rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="avatar-container">
+            <img src="/avatar2.jpeg" alt="Bisc Profile Picture" class="avatar">
+        </div>
+        <h2 class="profile-name">Bisc</h2>
+        <p class="profile-rank">[0x8][HACKER]</p>
+        <p class="profile-bio">I love biscuits 🙃🍪</p>
+
+        <nav class="nav-links">
+            <a href="/index.html" class="nav-btn">~/home</a>
+            <a href="/ctf/index.html" class="nav-btn active">~/ctf</a>
+            <a href="/about/index.html" class="nav-btn">~/about</a>
+        </nav>
+
+        <div class="social-links">
+            <a href="https://tryhackme.com/p/Bisc" target="_blank" class="btn-external">TryHackMe Profile</a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="breadcrumbs">
+            <a href="/index.html">home</a> / <a href="/ctf/index.html">ctf</a> / <a href="/ctf/overthewire/index.html">overthewire</a> / <a href="/ctf/overthewire/bandit/index.html">bandit</a> / <span style="color: var(--text-main);">level_13-14</span>
+        </div>
+
+        <article class="article">
+            <div class="article-meta">
+                <span class="tag">OverTheWire</span>
+                <span class="tag">Bandit</span>
+                <span class="tag">Level 13 - 14</span>
+                <span class="tag">CLI</span>
+            </div>
+
+            <h1>Bandit — Level 13 - 14</h1>
+
+            <h2>Level Goal</h2>
+            <p>The password for the next level is stored in <code>/etc/bandit_pass/bandit14</code> and can only be read by user <code>bandit14</code>. For this level, you don’t get the next password, but you get a private SSH key that can be used to log into the next level. Look at the commands that logged you into previous bandit levels, and find out how to use the key for this level. If you need help with this level, a hint file can be found in the home directory. Make sure to read the error messages as they are informative.</p>
+
+            <h2>Connection Details</h2>
+            <ul>
+                <li><strong>SSH Command:</strong><br><pre><code>ssh bandit13@bandit.labs.overthewire.org -p 2220</code></pre></li>
+                <li><strong>Level Password:</strong> <code>qQYQiHOBPR8zR61qxYqX45quvihF2uzk</code></li>
+            </ul>
+
+            <h2>Commands You May Need &amp; What They Do</h2>
+            <p><code>ssh</code>, <code>scp</code>, <code>umask</code>, <code>chmod</code>, <code>cat</code>, <code>nc</code>, <code>install</code></p>
+
+            <ul>
+                <li><code>ssh</code> — Secure Shell. Logs you into a remote machine over an encrypted connection (and can use a private key instead of a password).</li>
+                <li><code>scp</code> — Secure Copy. Copies files between your local machine and a remote server over SSH.</li>
+                <li><code>umask</code> — Default permission mask. Controls what permissions new files/folders start with when created.</li>
+                <li><code>chmod</code> — Change mode. Updates read (<code>r</code>), write (<code>w</code>), and execute (<code>x</code>) permissions for owner, group, and others on a file or directory.</li>
+                <li><code>cat</code> — The file reader. Prints a file's contents straight to the terminal.</li>
+                <li><code>nc</code> — Netcat (the Swiss army knife of networking). Sends or receives raw TCP/UDP data.</li>
+                <li><code>install</code> — Copies files and sets their permissions/ownership in one step.</li>
+            </ul>
+
+            <h2>01. Reading the Goal &amp; Inspecting the Home Directory</h2>
+            <h4>Let's read the goal carefully:</h4>
+
+            <div style="display: flex; justify-content: center; margin: 1.25rem 0;">
+                <img src="/my-stickers/sticker95.png" alt="sticker" style="width: 250px; height: auto;">
+            </div>
+
+            <ul>
+                <li><code>/etc/bandit_pass/bandit14</code> holds the next password, and only <code>bandit14</code> can read it — so while we're <code>bandit13</code> we can't read it.</li>
+                <li>Instead of handing us a password string, this level gives us a <strong>private SSH key</strong> to log in as <code>bandit14</code>.</li>
+                <li>There's a <code>HINT</code> file if we get stuck (we'll skip it unless we really need it), and the goal reminds us to <strong>read the error messages</strong> because they tell us what's wrong!</li>
+            </ul>
+
+            <p>Alright, let's start! First, let's list the home directory to see what files are waiting for us.</p>
+
+<pre><code>bandit13@bandit:~$ ls
+HINT  sshkey.private</code></pre>
+
+            <p>We see <code>HINT</code> and <code>sshkey.private</code>. Let's leave <code>HINT</code> alone unless we truly get stuck, and inspect <code>sshkey.private</code>:</p>
+
+<pre><code>bandit13@bandit:~$ cat sshkey.private
+-----BEGIN OPENSSH PRIVATE KEY-----
+...
+-----END OPENSSH PRIVATE KEY-----</code></pre>
+
+            <p>Yep, that's a private SSH key — our VIP pass to <code>bandit14</code>! Before we try using it, let's quickly break down what it actually is.</p>
+
+            <p><strong>What is an SSH private key?</strong> Think of SSH key authentication like a lock-and-key pair. The server keeps a <em><strong>public</strong></em> key (the lock), and you hold the <em><strong>private</strong></em> key (the secret key). If your private key matches the server's lock, you can prove who you are and log in—without typing a password. Because it proves your identity, <strong>nobody else should ever be able to read your private key</strong>.</p>
+
+            <h2>02. Trying SSH from Inside Bandit (and Why It Fails)</h2>
+            <p>First, let's test using the key directly from <code>bandit13</code> with <code>-i</code> (which tells <code>ssh</code> which identity/private key file to use):</p>
+
+<pre><code>bandit13@bandit:~$ ssh bandit14@bandit.labs.overthewire.org -p 2220 -i sshkey.private
+...
+!!! You are trying to log into this SSH server from localhost.
+!!! Connecting from/to localhost is blocked to conserve resources.
+!!! Please log out and log in again, directly from your client machine.
+...
+Received disconnect from 127.0.0.1 port 2220:2: no authentication methods enabled</code></pre>
+
+            <p>Reading the error message saves us immediately.</p>
+
+            <div style="display: flex; justify-content: center; margin: 1.25rem 0;">
+                <img src="/my-stickers/sticker98.png" alt="sticker" style="width: 250px; height: auto;">
+            </div>
+
+            <p><strong>Why it failed:</strong> OverTheWire blocks SSH connections from inside the game server back to itself (<code>localhost</code> / <code>127.0.0.1</code>). So we need to exit <code>bandit13</code> and connect directly from our own machine—which means grabbing a copy of <code>sshkey.private</code> first.</p>
+
+            <h2>03. Downloading the Key with <code>scp</code></h2>
+            <p>After exiting <code>bandit13</code>, on our local machine (Kali in my case), let's pull <code>sshkey.private</code> down using <code>scp</code> (Secure Copy):</p>
+
+<pre><code>bandit13@bandit:~$ exit
+logout
+Connection to bandit.labs.overthewire.org closed.
+
+┌──(bisc㉿kali)-[~]
+└─$ scp -P 2220 bandit13@bandit.labs.overthewire.org:sshkey.private .
+bandit13@bandit.labs.overthewire.org's password: 
+sshkey.private                                             100% 2602    14.0KB/s   00:00    
+
+┌──(bisc㉿kali)-[~]
+└─$ ls
+sshkey.private</code></pre>
+
+            <p>When running <code>scp</code>, it asks for the <strong><code>bandit13</code> password</strong>—enter the same password you used to log into this level (<code>qQYQiHOBPR8zR61qxYqX45quvihF2uzk</code>).</p>
+
+            <p>Quick breakdown of the <code>scp</code> command:</p>
+            <ul>
+                <li><code>scp</code> — Secure Copy (copies files over SSH).</li>
+                <li><code>-P 2220</code> — Specifies the SSH port (capital <code>P</code> for <code>scp</code>, unlike lowercase <code>-p</code> for <code>ssh</code>!).</li>
+                <li><code>bandit13@bandit.labs.overthewire.org:sshkey.private</code> — The remote source file (user, host, colon, file path).</li>
+                <li><code>.</code> — The destination: our current local directory.</li>
+            </ul>
+
+            <h2>04. Fixing Key Permissions with <code>chmod</code></h2>
+            
+            <p>Now let's try logging in as <code>bandit14</code> with our local copy of the key:</p>
+
+<pre><code>┌──(bisc㉿kali)-[~]
+└─$ ssh bandit14@bandit.labs.overthewire.org -p 2220 -i sshkey.private
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@         WARNING: UNPROTECTED PRIVATE KEY FILE!          @
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Permissions 0640 for 'sshkey.private' are too open.
+It is required that your private key files are NOT accessible by others.
+This private key will be ignored.
+Load key "sshkey.private": bad permissions
+bandit14@bandit.labs.overthewire.org's password:</code></pre>
+
+            <p>Aha! OpenSSH refuses to trust a private key if other users can read it. Let's check the current permissions with <code>ls -al</code>, lock it down with <code>chmod 600</code>, and verify:</p>
+
+<pre><code>┌──(bisc㉿kali)-[~]
+└─$ ls -al
+-rw-r----- 1 kali kali 2602 Dec 18 09:37 sshkey.private
+
+┌──(bisc㉿kali)-[~]
+└─$ chmod 600 sshkey.private
+
+┌──(bisc㉿kali)-[~]
+└─$ ls -al
+-rw------- 1 kali kali 2602 Dec 18 09:37 sshkey.private</code></pre>
+
+            <ul>
+                <li><code>-rw-r-----</code> (<code>640</code>) — Owner can read/write (<code>6</code>), group can read (<code>4</code>), others have no access (<code>0</code>). Too open for a private key.</li>
+                <li><code>chmod 600 sshkey.private</code> — Sets permissions to <code>-rw-------</code> (<code>6</code> = read/write for owner only, <code>0</code> for group, <code>0</code> for others).</li>
+            </ul>
+
+            <h2>05. Logging In as <code>bandit14</code> &amp; Grabbing the Password</h2>
+            <p>With permissions locked to <code>600</code>, SSH accepts the key and logs us straight into <code>bandit14</code>. Once inside, we can read <code>/etc/bandit_pass/bandit14</code>:</p>
+
+<pre><code>┌──(bisc㉿kali)-[~]
+└─$ ssh bandit14@bandit.labs.overthewire.org -p 2220 -i sshkey.private
+...
+bandit14@bandit:~$ cat /etc/bandit_pass/bandit14
+aaWecNkG4FhxJQxz07uiwzVP6bJiYS65</code></pre>
+
+            <p>We've got the password! 😄</p>
+
+            <div style="display: flex; justify-content: center; margin: 1.25rem 0;">
+                <img src="/my-stickers/sticker85.png" alt="sticker" style="width: 250px; height: auto;">
+            </div>
+
+            <p>That gives us the password <code>aaWecNkG4FhxJQxz07uiwzVP6bJiYS65</code> for the next level (<code>14-15</code>)—and a great real-world habit: always read the error messages and lock down private keys before using them.</p>
+
+            <p style="color: var(--accent-green); font-family: 'Fira Code', monospace; margin-top: 1.5rem; font-weight: 600;">
+                [+] Level completed! Time for a biscuit 😋🍪
+            </p>
+        </article>
+
+        <div class="next-nav">
+            <a href="/ctf/overthewire/bandit/level_12-13/index.html" class="nav-pill">← Back: Level 12 - 13</a>
+            <!--<a href="/ctf/overthewire/bandit/level_14-15/index.html" class="nav-pill">Next: Level 14 - 15 →</a>-->
+        </div>
+    </main>
+
+</body>
+</html>
